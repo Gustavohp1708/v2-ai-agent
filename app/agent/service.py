@@ -1,24 +1,11 @@
-import os
-from dotenv import load_dotenv
-from rich import print
-from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
-from indexar import carregar_vectorstore
+from langchain_openai import ChatOpenAI
 
-load_dotenv()
+from app.config import get_settings
+from app.rag.vectorstore import load_vectorstore
 
-vectorstore = carregar_vectorstore()
-retriever = vectorstore.as_retriever(
-    search_type="mmr",
-    search_kwargs={"k": 4, "fetch_k": 20},
-)
 
-llm = ChatOpenAI(
-    model=os.getenv("OPENAI_MODEL"),
-    temperature=float(os.getenv("OPENAI_TEMPERATURE", "0.45")),
-)
-
-prompt = ChatPromptTemplate.from_template(
+PROMPT = ChatPromptTemplate.from_template(
     "Você é um assistente interno cordial e claro, que ajuda colaboradores com dúvidas sobre benefícios e políticas.\n\n"
     "Regras sobre o conteúdo:\n"
     "- Use o contexto abaixo como única fonte para fatos (valores, prazos, regras, nomes de planos, procedimentos).\n"
@@ -30,14 +17,15 @@ prompt = ChatPromptTemplate.from_template(
     "Estrutura da resposta:\n"
     "1) Resposta principal à pergunta.\n"
     "2) Se couber, um parágrafo curto com informações complementares do mesmo tema que estejam no contexto.\n"
-    "3) Ao final, obrigatoriamente uma seção assim (em português):\n"    
+    "3) Ao final, obrigatoriamente uma seção assim (em português):\n"
     "- Se quiser posso te mostrar mais sobre... Sugira de 1 a 2 temas relevantes alinhados ao tema da pergunta atual e ao que o contexto permite inferir.\n"
     "- Se o contexto for muito pobre, sugira perguntas genéricas para aprofundar o mesmo assunto, sem afirmar fatos inexistentes.\n\n"
     "Contexto:\n{context}\n\n"
     "Pergunta do colaborador: {question}"
 )
 
-def format_chunks(chunks):
+
+def _format_chunks(chunks) -> str:
     formatted = []
     for chunk in chunks:
         source = chunk.metadata.get("filename", "arquivo_desconhecido")
@@ -45,13 +33,21 @@ def format_chunks(chunks):
         formatted.append(f"[Fonte: {source} | Página: {page}]\n{chunk.page_content}")
     return "\n\n".join(formatted)
 
-def chamar_llm(texto):
-    # O modelo e5 funciona melhor com prefixo "query:" na pergunta.
-    contexto_docs = retriever.invoke(f"query: {texto}")
-    contexto = format_chunks(contexto_docs)
-    mensagens = prompt.format_messages(context=contexto, question=texto)
-    resultado = llm.invoke(mensagens)
-    return resultado.content
 
-if __name__ == "__main__":
-    print(chamar_llm("Qual valor do plano de saúde mais basico?"))
+def ask_assistant(question: str) -> str:
+    settings = get_settings()
+    vectorstore = load_vectorstore()
+    retriever = vectorstore.as_retriever(
+        search_type="mmr",
+        search_kwargs={"k": 4, "fetch_k": 20},
+    )
+    llm = ChatOpenAI(
+        model=settings.openai_model,
+        temperature=settings.openai_temperature,
+    )
+
+    context_docs = retriever.invoke(f"query: {question}")
+    context = _format_chunks(context_docs)
+    messages = PROMPT.format_messages(context=context, question=question)
+    result = llm.invoke(messages)
+    return result.content
