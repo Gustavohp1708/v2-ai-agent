@@ -27,6 +27,6 @@ def get_settings() -> Settings:
         docs_dir=base_dir / "docs",
         vectorstore_dir=base_dir / "vectorstore",
         openai_model=model,
-        openai_temperature=float(os.getenv("OPENAI_TEMPERATURE", "0.45")),
+        openai_temperature=float(os.getenv("OPENAI_TEMPERATURE", "0.2")),
         embeddings_model=os.getenv("EMBEDDINGS_MODEL", "intfloat/multilingual-e5-small"),
     )

@@ -17,4 +17,7 @@ dependencies = [
     "python-dotenv>=1.2.2",
     "rich>=15.0.0",
     "sentence-transformers>=5.4.0",
+    "streamlit>=1.45.1",
+    "fastapi>=0.111.1",
+    "uvicorn>=0.24.0",
 ]

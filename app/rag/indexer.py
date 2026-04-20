@@ -42,7 +42,7 @@ def index_knowledge_base() -> None:
             "Coloque sua base de conhecimento nessa pasta."
         )
 
-    splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=120)
+    splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
     chunks = splitter.split_documents(docs)
 
     vector_store = FAISS.from_documents(chunks, build_embeddings())
