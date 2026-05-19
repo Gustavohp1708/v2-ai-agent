@@ -6,6 +6,10 @@ dist/
 wheels/
 *.egg-info
 .env
+<<<<<<< HEAD
+=======
+docs
+>>>>>>> 91cfcd9b28334e32fe3d63ac013f180f40568b65
 
 # Virtual environments
 .venv
