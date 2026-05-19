@@ -1,18 +1,25 @@
-# v2-ai-agent-main
+# Nexi
 
-Agente de IA para atendimento e pesquisa de conhecimento.
+A **Nexi** é uma plataforma de Inteligência Artificial criada para auxiliar empresas de forma rápida, inteligente, centralizada e totalmente personalizável.
 
-## Objetivo
-Prover um serviço de chat inteligente que responde a perguntas usando uma base de conhecimento indexada.
+Seu principal objetivo é facilitar o acesso a informações internas da empresa, respondendo dúvidas sobre processos, políticas, operações e qualquer outro tema relevante para o dia a dia corporativo.
+
+---
+
+### Front-end construído com Angular 17 (https://github.com/Gustavohp1708/nexi-front-end)
+### Back-end: Java 17 + Spring Boot (https://github.com/Gustavohp1708/nexi-back-end)
+
+---
+
+### Camada de IA: Pyhton + LangChain 
 
 ## Solução
 - Carrega documentos em `docs/` (Markdown/PDF)
 - Indexa o conteúdo usando FAISS e embeddings
 - Usa OpenAI via LangChain para gerar respostas contextualizadas
-- Expõe API REST simples com FastAPI para chat
+- Expõe API REST com FastAPI para chat
 
 ## Arquitetura
-- `main.py`: modo CLI e servidor (`serve`)
 - `app/server.py`: API FastAPI com endpoint `/chat`
 - `app/agent/service.py`: lógica do assistente e prompt
 - `app/config.py`: configurações via `.env`
@@ -26,57 +33,9 @@ Prover um serviço de chat inteligente que responde a perguntas usando uma base 
 - FastAPI
 - Uvicorn
 - LangChain
-- FAISS (faiss-cpu)
+- FAISS
 - OpenAI
 - Dotenv
-- Rich
-
-## Configuração
-Crie um arquivo `.env` com pelo menos:
-
-```env
-OPENAI_MODEL=gpt-4o-mini
-OPENAI_TEMPERATURE=0.4
-```
-
-Também é possível ajustar:
-- `ALLOWED_ORIGIN` para permitir o front-end
-- `HOST` e `PORT` para o servidor FastAPI
-
-## Como rodar
-1. Instale dependências:
-   ```bash
-   python -m pip install -r requirements.txt
-   ```
-   ou use `pip install -e .` se preferir.
-
-2. Gere o índice se necessário (o projeto faz isso automaticamente ao iniciar):
-   ```bash
-   python main.py serve
-   ```
-
-3. Acesse a API em:
-   - `http://localhost:8000/health`
-   - `http://localhost:8000/chat`
-
-## Formato do endpoint `/chat`
-Envie JSON com:
-
-```json
-{
-  "question": "Sua pergunta",
-  "session_id": "session-123"
-}
-```
-
-Retorna:
-
-```json
-{
-  "answer": "Resposta do assistente",
-  "suggestions": ["Sugestão 1", "Sugestão 2"]
-}
-```
 
 ## Observações
 - A aplicação mantém histórico por `session_id` em memória
